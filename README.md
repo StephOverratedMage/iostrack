@@ -5,6 +5,7 @@
 ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit)
 ![Minimap2](https://img.shields.io/badge/Aligner-Minimap2-orange)
 [![Iostrack CI](https://github.com/StephOverratedMage/iostrack/actions/workflows/ci.yml/badge.svg)](https://github.com/StephOverratedMage/iostrack/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24983517.svg)](https://doi.org/10.5281/zenodo.24983517)
 
 **Iostrack** is an end-to-end bioinformatics workflow and interactive surveillance GUI for fetching, quality-filtering, aligning, and annotating viral isolate genomes. "Ios" comes from the Greek word meaning "virus".
 
