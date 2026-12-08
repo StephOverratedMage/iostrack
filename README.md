@@ -8,7 +8,7 @@
 
 **Iostrack** is an end-to-end bioinformatics workflow and interactive surveillance GUI for fetching, quality-filtering, aligning, and annotating viral isolate genomes. "Ios" comes from the Greek word meaning "virus".
 
-It supports **NCBI Entrez** and the **European Nucleotide Archive (ENA)** as data sources.
+It supports **NCBI Entrez**, **European Nucleotide Archive (ENA)** and **BV-BRC** as data sources.
 
 Built with **Snakemake** for reproducible workflow orchestration and **Streamlit + Plotly** for real-time visual analytics, Iostrack transforms raw unaligned FASTA sequences into actionable epidemiological metrics—including **GenBank CDS amino acid consequences**, **$Ti/Tv$ mutational signatures**, **structural split-alignment coordinates**, **pairwise SNP distance matrices**, and **standards-compliant multi-sample VCFv4.2 exports**.
 
@@ -30,6 +30,7 @@ Iostrack is open source and free to use. It includes custom Dark and Light theme
 - [License](#-license)
 
 ---
+
 ## 🔎 Definitions
 
 * N content / N%: Ambiguous base call percentage.
@@ -44,8 +45,8 @@ Iostrack is open source and free to use. It includes custom Dark and Light theme
 
 ---
 ## 🛠️ Features
-**New**:
-## Surveillance Modes
+
+### Surveillance Modes
 
 | Feature | 🧬 Deep Genomic Mode | 🌍 Macro-Epidemiological Mode |
 | :--- | :--- | :--- |
@@ -57,10 +58,7 @@ Iostrack is open source and free to use. It includes custom Dark and Light theme
 
 > **Note on Public Repository Counts:** In Macro Mode, isolate counts reflect genomic sequencing capacity and laboratory batch-upload schedules in addition to underlying clinical incidence. Records lacking verifiable sample-origin metadata (including engineered lab clones) are intentionally preserved as `Unknown` rather than inferred from submitting institution addresses.
 
-## Running Tests
-```bash
-pytest -v
-* Allows for querying the NCBI or ENA databases to fetch DNA sequences based on search terms (Organism, title terms) or accession numbers.
+* Allows for querying the NCBI, ENA or BV-BRC databases to fetch DNA sequences based on search terms (Organism, title terms) or accession numbers.
 * Aligns all results to a reference genome specified by the user.
 * Filters sequences by minimum length and maximum ambiguous-base percentage, provides configurable Minimap2 alignment presets for different expected divergence levels and limits the maximum number of sequences downloaded, displayed, and analyzed.
 * Displays mutation summary tables and matrices detailing total mutations per accession or per primary segment based on the Minimap2 alignments. Mutation types (transition/transversion) as well as their ratio are also included.
@@ -69,20 +67,20 @@ pytest -v
 * Visualizes the pairwise SNP distance between all analyzed genomes.
 * Generates VCF, CSV and alignment reports.
 ### New features
-version 0.1.5
+#### version 0.1.5
 * Added support for BV-BRC queries. BV-BRC summary table links lead to the equivalent NCBI entries.
 * Added a large list of virus names for drop-down box recommendations.
 * Added a button to auto-suggest a reference entry based on organism name.
 * Added single-nucleotide resolution mutation summaries.
 * Added a button to flush previous results from the previous run. It should be pressed before running the next one.
 
-version 0.2.0
+#### version 0.2.0
 * Added support for uploading custom local FASTA files, either standalone ("Local FASTA Only" mode) or alongside database queries.
 * Added coding and noncoding indel classification (Frameshift vs. In-Frame insertions and deletions) and a dedicated Indel Explorer in Tab 2.
 * Added an interactive Neighbor-Joining (NJ) phylogenetic tree in Tab 3 with customizable tip coloring (by SNP burden, specific mutation, or sample origin) and Newick (.nwk) export.
 * Updated the Flush button to automatically clear temporary local FASTA uploads and reset the sidebar uploader.
 
-version 0.3.0
+#### version 0.3.0
 * **🌍 Macro-Epidemiological Surveillance Mode (Metadata-Only):** Added a dedicated sidebar mode switch separating **Deep Genomic Analysis** ($N = 1\text{--}50$, full alignment & variant calling) from **Macro-Epidemiological Surveillance** ($N = 100\text{--}5{,}000$, metadata-only). By bypassing FASTA downloads and Snakemake alignment, Macro Mode fetches spatiotemporal metadata for thousands of isolates across **NCBI**, **ENA**, and **BV-BRC** in seconds.
 * **🗺️ Global Choropleth Mapping & Spatiotemporal Analytics:** Added an interactive ISO-3 Plotly world Choropleth map with a **Log10 / Linear** color scale toggle, paired with KPI coverage metrics, interactive **Country & Date Range** cohort filters, a 3-scale **Epidemic Timeline** (*Continuous Daily*, *Active Days Only*, *Monthly Bins*), and a **Geographic Distribution** donut chart (*Top 12 + Other* or *Show All*).
 * **🧬 Macro-to-Deep Drill-Down Bridge:** Added an intelligent **Row-Range Selector** (supporting syntax like `0-5, 10, 156-255` or `all`) locked to the filtered metadata table index. Users can isolate a specific geographic or temporal cluster in Macro Mode and copy a deduplicated accession list straight into **Deep Genomic Mode → By Accession List** for alignment, variant calling, and Neighbor-Joining phylogenetics.
@@ -99,11 +97,34 @@ version 0.3.0
 * **Resilient Reference Fetching:** Added automatic retries, `gbwithparts` $\rightarrow$ `gb` fallback, and diagnostic error logging to NCBI reference retrieval.
 * **Automated Unit Test Suite:** Added `tests/test_macro.py` for offline `pytest` verification of accession handling, date sanitization, spatiotemporal normalization, mocked NCBI enrichment, row-range selection parsing, Choropleth rendering, and flush isolation.
 
+#### version 0.3.1
+* Several bug fixes including reference accession being cleared when switching to and from Macro mode.
+* Flush previous results checkbox in Macro mode moved below the "Run" and "Flush" buttons.
+* Updated README with new video demos showcasing both modes. They are not required for the pipeline to run and may be replaced in future versions. 
+
+
+## Running Tests
+```bash
+pytest -v
+```
+
+
 ## 🖼️ GUI Environment
 
 Configure search and filtering through the sidebar:
 
-<img width="330" height="598" alt="iostrack sidebar showing NCBI reference and isolate configuration" src="https://github.com/user-attachments/assets/948d42fa-847e-4f08-bd35-ccede671943b" />
+### Sidebar config
+![Iostrack Macro-to-Deep Workflow](assets/sidebar_config_demo.gif)
+
+### Results explorer
+![Iostrack Macro-to-Deep Workflow](assets/deep_mode_demo.gif)
+
+**New:**
+### Epidemiology mode sidebar
+![Iostrack Macro-to-Deep Workflow](assets/macro_sidebar_config.gif)
+
+### Epidemiology mode explorer
+![Iostrack Macro-to-Deep Workflow](assets/macro_mode_demo.gif)
 
 The dashboard includes interactive plots that visualize SNP counts and mutation types across multiple sequences compared with the reference genome.
 
@@ -119,9 +140,10 @@ flowchart LR
     UI["🖥️ Streamlit GUI\n(config.yaml)"] --> SM["🐍 Snakemake Router"]
     SM -->|data_source: NCBI| NCBI["fetch_ncbi.py\n(Entrez E-Utilities)"]
     SM -->|data_source: ENA| ENA["fetch_ena.py\n(ENA Portal & Browser API)"]
-    
+    SM -->|data_source: BV-BRC| BV-BRC["fetch_bvbrc.py\n(BV-BRC Portal & API)"]
     NCBI --> RAW["results/raw/\nreference.gb & .fasta\nisolates.fasta\nmetadata.csv"]
     ENA --> RAW
+    BV-BRC --> RAW
     
     RAW --> QC["qc_filter.py\nLength & Ambiguous Base (N%) QC"]
     QC --> MM2["minimap2 --cs --secondary=no\nPairwise Reference Alignment"]
@@ -141,7 +163,7 @@ flowchart LR
 * **Linux or WSL2** due to Minimap2 and Snakemake being intended for Linux. Native Windows is untested.
 * Conda, Miniconda, Mamba or Miniforge. IDEs such as VSCode with WSL access also work.
 * Python 3.11 (other versions not tested yet).
-* Internet access for NCBI or ENA queries. If results are already present, it is not required.
+* Internet access for NCBI, ENA or BV-BRC queries. If results are already present, it is not required.
 
 ---
 ## 📥 Installation
@@ -182,7 +204,7 @@ Iostrack organizes its outputs hierarchically inside the `results/` directory. B
 | :--- | :--- | :--- |
 | **`results/raw/reference.fasta`** | Reference | Raw nucleotide sequence of the baseline reference genome used by `minimap2`. |
 | **`results/raw/reference.gb`** | Reference | GenBank flat file (`.gb`) parsed by Biopython to extract viral gene boundaries (`CDS`) and reading frames. |
-| **`results/raw/isolates.fasta`** | Raw Input | Pre-screened isolate genomes retained by the NCBI/ENA fetcher after length, ambiguous-base, duplicate, and reference-exclusion checks. |
+| **`results/raw/isolates.fasta`** | Raw Input | Pre-screened isolate genomes retained by the NCBI/ENA/BV-BRC fetcher after length, ambiguous-base, duplicate, and reference-exclusion checks. |
 | **`results/raw/metadata.csv`** | Metadata | Cohort metadata (`Accession`, `Title`, `Length_bp`, `UpdateDate`) mapped to GUI dataframes. |
 | **`results/qc/clean_isolates.fasta`** | Quality Control | Final QC output passed to Minimap2 after the workflow’s QC rule. |
 | **`results/qc/qc_report.csv`** | Quality Control | Per-sample QC metrics table tracking `Length_bp`, `GC_Percent`, `N_Percent`, and pass/fail `Status`. |
@@ -192,6 +214,8 @@ Iostrack organizes its outputs hierarchically inside the `results/` directory. B
 | **`results/summary/sample_report.csv`** | Summary Report | Aggregated cohort report combining mutational burdens, Ti/Tv ratios, and missense/synonymous mutation-count proxy metrics. |
 | **`results/summary/snp_coordinates.csv`** | Variant Loci | Granular locus-by-locus table of every SNP, tracking base changes, mutational classes, and HGVS protein changes. |
 | **`results/summary/variants.vcf`** | Interoperable | **Multi-Sample VCF v4.2** file with `NS`, `AF`, `GENE`, `CONSEQ`, `AA`, and binary sample genotypes (`GT`). |
+| **`results/summary/indel_coordinates.csv`** | Indels | Coding and noncoding insertion/deletion table classifying Frameshift vs. In-Frame indels by gene. |
+| **`results/macro/macro_metadata.csv`** | Macro Surveillance | High-volume spatiotemporal metadata table (`Accession`, `Country`, `ISO3`, `Collection_Date`, `UpdateDate`, `Length_bp`, `Title`, `Data_Source`) isolated from Deep Mode. |
 
 > **Note on Re-running Queries:** Clicking **🚀 Run Pipeline** invokes Snakemake with `--forceall`, forcing all workflow rules to execute again using the current configuration. Existing output files may be overwritten if the rules complete successfully. The previous run's output files can be deleted fully by running:
 ```bash

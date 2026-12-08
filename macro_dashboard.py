@@ -43,6 +43,7 @@ def flush_macro_results():
     st.session_state.pop("macro_last_logs", None)
     return removed
 
+
 def parse_row_selection(spec, max_len):
     """
     Parses a human-friendly row selection string (e.g., '0-5, 10, 156-255', 'all')
@@ -266,24 +267,28 @@ def run_macro_mode():
     )
 
     st.sidebar.markdown("---")
-    auto_flush_macro = st.sidebar.checkbox(
-        "🗑️ Auto-flush previous results on Run",
-        value=False,
-        key="macro_auto_flush",
-        help="Deletes results/macro/macro_metadata.csv and resets filters right before each new fetch.",
-    )
-    if auto_flush_macro:
-        st.sidebar.warning(
-            "⚠️ **Auto-flush enabled:** Previous macro results (`results/macro/macro_metadata.csv`) "
-            "will be permanently deleted every time you click Run. Export any CSV you want to keep first."
-        )
-
     run_btn = st.sidebar.button("🌍 Run Macro Surveillance", type="primary", use_container_width=True)
     flush_btn = st.sidebar.button(
         "🧹 Flush Macro Results",
         use_container_width=True,
         help="Deletes results/macro/macro_metadata.csv and clears active filters without touching Deep Genomic results.",
     )
+
+    if "macro_auto_flush" not in st.session_state:
+        st.session_state["macro_auto_flush"] = st.session_state.get("_saved_macro_auto_flush", False)
+
+    auto_flush_macro = st.sidebar.checkbox(
+        "🗑️ Auto-flush previous results on Run",
+        key="macro_auto_flush",
+        help="Deletes results/macro/macro_metadata.csv and resets filters right before each new fetch.",
+    )
+    st.session_state["_saved_macro_auto_flush"] = auto_flush_macro
+
+    if auto_flush_macro:
+        st.sidebar.warning(
+            "⚠️ **Auto-flush enabled:** Previous macro results (`results/macro/macro_metadata.csv`) "
+            "will be permanently deleted every time you click Run. Export any CSV you want to keep first."
+        )
 
     st.title("🌍 Iostrack — Macro-Epidemiological Surveillance")
     st.caption(
@@ -446,7 +451,7 @@ def run_macro_mode():
             | ((filtered["Clean_Date"] >= start_d) & (filtered["Clean_Date"] <= end_d))
         ]
 
-    filtered = filtered.reset_index(drop=True) # Reset the index for easy specifying which rows to export in the drill-down section
+    filtered = filtered.reset_index(drop=True)  # Reset the index for easy specifying which rows to export in the drill-down section
 
     # Top KPI Strip
     total_n = len(filtered)

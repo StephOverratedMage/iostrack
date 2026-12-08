@@ -9,7 +9,7 @@ import streamlit as st
 import yaml
 
 
-#Flush deep results button
+# Flush deep results button
 DEEP_RESULT_DIRS = ("results/raw", "results/qc", "results/align", "results/summary")
 
 
@@ -21,6 +21,7 @@ def flush_deep_results():
             shutil.rmtree(rel_dir)
             removed_any = True
     return removed_any
+
 
 # --- NEIGHBOR-JOINING PHYLOGENETIC TREE ENGINE ---
 def build_nj_tree(dist_df, root_label=None):
@@ -219,8 +220,7 @@ if os.path.exists(".streamlit/config.toml"):
 # Set up the webpage layout
 st.set_page_config(page_title="Iostrack Dashboard", layout="wide")
 
-#MACRO DASHBOARD IMPLEMENTATION FOR MODE-SWITCHING
-
+# MACRO DASHBOARD IMPLEMENTATION FOR MODE-SWITCHING
 from macro_dashboard import run_macro_mode
 
 app_mode = st.sidebar.radio(
@@ -250,7 +250,7 @@ st.sidebar.markdown("---")
 
 # 1. Read current config to populate the sidebar
 with open("config/config.yaml", "r") as f:
-    config = yaml.safe_load(f)
+    config = yaml.safe_load(f) or {}
 
 # 2. Build the interactive sidebar for config tuning
 st.sidebar.header("⚙️ Pipeline Configuration")
@@ -294,18 +294,28 @@ new_term = config.get("search_term", "")
 ena_query = config.get("ena_query", "tax_tree(11250)")
 bvbrc_query = config.get("bvbrc_query", "eq(taxon_id,11250)")
 new_email = config.get("ncbi_email", "")
-auto_ref = config.get("reference_accession", "NC_001781")
+auto_ref = str(config.get("reference_accession") or "").strip() or "NC_001781"
 auto_tax = str(config.get("ena_taxon", "11250"))
 auto_len = int(config.get("min_length", 10000))
 
-# Universal Search Mode (works across databases + Local FASTA)
+if "_saved_ref_acc" not in st.session_state:
+    st.session_state["_saved_ref_acc"] = str(config.get("reference_accession") or "").strip() or auto_ref
+if "_ref_widget_ver" not in st.session_state:
+    st.session_state["_ref_widget_ver"] = 0
+
+# Universal Search Mode: always default to "By Organism & Keyword" on a fresh page load,
+# while preserving the active choice across Deep <-> Macro mode switches in the same session.
 mode_options = ["By Organism & Keyword", "By Accession List", "Local FASTA Only"]
-saved_mode = config.get("search_mode", "By Organism & Keyword")
+if "_saved_search_mode" not in st.session_state:
+    st.session_state["_saved_search_mode"] = mode_options[0]
+
+saved_mode = st.session_state["_saved_search_mode"]
 search_mode = st.sidebar.radio(
     "Search Mode",
     mode_options,
     index=mode_options.index(saved_mode) if saved_mode in mode_options else 0,
 )
+st.session_state["_saved_search_mode"] = search_mode
 config["search_mode"] = search_mode
 
 if search_mode == "By Organism & Keyword":
@@ -338,18 +348,27 @@ if search_mode == "By Organism & Keyword":
     org_val = st.sidebar.selectbox("Select Organism", options=organism_options) or search_query.strip() or "Respiratory syncytial virus"
 
     selected_row = pathogen_df[pathogen_df["Organism"] == org_val]
+    has_default_ref = False
     if not selected_row.empty:
         raw_ref = selected_row.iloc[0].get("Default_Ref", None)
-        auto_ref = str(raw_ref) if pd.notna(raw_ref) and str(raw_ref).strip() else auto_ref
+        if pd.notna(raw_ref) and str(raw_ref).strip():
+            auto_ref = str(raw_ref).strip()
+            has_default_ref = True
         raw_tax = selected_row.iloc[0].get("Taxon_ID", "11250")
         auto_tax = str(int(float(raw_tax))) if pd.notna(raw_tax) and str(raw_tax).strip() else "11250"
         raw_len = selected_row.iloc[0].get("Default_Min_Len", None)
         auto_len = int(float(raw_len)) if pd.notna(raw_len) and str(raw_len).strip() else auto_len
 
-    if st.session_state.get("last_selected_org") != org_val:
+    if "last_selected_org" not in st.session_state:
         st.session_state["last_selected_org"] = org_val
-        if not selected_row.empty and pd.notna(selected_row.iloc[0].get("Default_Ref")) and str(selected_row.iloc[0].get("Default_Ref")).strip():
-            st.session_state["ref_acc_input"] = auto_ref
+        if not str(st.session_state.get("_saved_ref_acc", "")).strip() and has_default_ref:
+            st.session_state["_saved_ref_acc"] = auto_ref
+            st.session_state["_ref_widget_ver"] += 1
+    elif st.session_state["last_selected_org"] != org_val:
+        st.session_state["last_selected_org"] = org_val
+        if has_default_ref:
+            st.session_state["_saved_ref_acc"] = auto_ref
+            st.session_state["_ref_widget_ver"] += 1
 
     config["organism"] = org_val
     config["ena_taxon"] = auto_tax
@@ -424,8 +443,6 @@ uploaded_fasta_files = st.sidebar.file_uploader(
 
 # --- BASELINE REFERENCE SECTION ---
 st.sidebar.markdown("### 2. Baseline Reference")
-if "ref_acc_input" not in st.session_state:
-    st.session_state["ref_acc_input"] = config.get("reference_accession", auto_ref)
 
 if search_mode == "By Organism & Keyword":
     if st.sidebar.button("🔍 Auto-Find Reference for Organism", width="stretch"):
@@ -439,7 +456,8 @@ if search_mode == "By Organism & Keyword":
                 with Entrez.esummary(db="assembly", id=asm_res["IdList"][0]) as sh:
                     asm_sum = Entrez.read(sh)
                 found_acc = asm_sum["DocumentSummarySet"]["DocumentSummary"][0]["AssemblyAccession"]
-                st.session_state["ref_acc_input"] = found_acc
+                st.session_state["_saved_ref_acc"] = found_acc
+                st.session_state["_ref_widget_ver"] += 1
                 st.sidebar.success(f"Found RefSeq Assembly: {found_acc}")
             else:
                 with Entrez.esearch(db="nucleotide", term=f'"{config["organism"]}"[Organism] AND refseq[Filter]', retmax=5) as nh:
@@ -448,14 +466,21 @@ if search_mode == "By Organism & Keyword":
                     with Entrez.esummary(db="nucleotide", id=nuc_res["IdList"][0]) as nsh:
                         nuc_sum = Entrez.read(nsh)
                     found_acc = nuc_sum[0].get("Caption") or nuc_sum[0].get("AccessionVersion")
-                    st.session_state["ref_acc_input"] = found_acc
+                    st.session_state["_saved_ref_acc"] = found_acc
+                    st.session_state["_ref_widget_ver"] += 1
                     st.sidebar.success(f"Found RefSeq Nucleotide: {found_acc}")
                 else:
                     st.sidebar.warning("No RefSeq reference found automatically. Please enter an accession manually.")
         except Exception as e:
             st.sidebar.error(f"Lookup failed: {e}")
 
-ref_acc = st.sidebar.text_input("Reference Accession", key="ref_acc_input")
+ref_widget_key = f"ref_acc_input_{st.session_state['_ref_widget_ver']}"
+ref_acc = st.sidebar.text_input(
+    "Reference Accession",
+    value=st.session_state["_saved_ref_acc"],
+    key=ref_widget_key,
+)
+st.session_state["_saved_ref_acc"] = ref_acc
 config["reference_accession"] = ref_acc
 
 if data_source == "NCBI" or search_mode == "Local FASTA Only":
@@ -536,20 +561,38 @@ new_align_preset = align_options[align_choice]
 
 # 3 --- RUN & FLUSH BUTTONS ---
 run_col, flush_col = st.sidebar.columns(2)
+run_clicked = run_col.button("🚀 Run Pipeline", type="primary", width="stretch")
+
+with flush_col.popover("🗑️ Flush", use_container_width=True):
+    st.markdown("Are you sure you want to delete Deep Genomic files in `results/` and clear uploaded FASTA files?")
+    if st.button("⚠️ Yes, Delete All", type="primary", width="stretch"):
+        if os.path.exists("results"):
+            flush_deep_results()  # Changed to prevent deletion of macro results
+        if os.path.exists("config/local_upload.fasta"):
+            os.remove("config/local_upload.fasta")
+        config["local_fasta_path"] = ""
+        with open("config/config.yaml", "w") as f:
+            yaml.dump(config, f)
+        st.session_state["uploader_key"] = st.session_state.get("uploader_key", 0) + 1
+        st.rerun()
+
+if "deep_auto_flush" not in st.session_state:
+    st.session_state["deep_auto_flush"] = st.session_state.get("_saved_deep_auto_flush", False)
 
 auto_flush_deep = st.sidebar.checkbox(
     "🗑️ Auto-flush previous results on Run",
-    value=False,
     key="deep_auto_flush",
     help="Automatically deletes previous Deep Genomic outputs (raw, qc, align, summary) before launching Snakemake.",
 )
+st.session_state["_saved_deep_auto_flush"] = auto_flush_deep
+
 if auto_flush_deep:
     st.sidebar.warning(
         "⚠️ **Auto-flush enabled:** Previous Deep Genomic outputs (`results/raw`, `qc`, `align`, `summary`) "
         "will be permanently deleted every time you click Run. Download any VCF/CSV/Newick files you need first."
     )
 
-if run_col.button("🚀 Run Pipeline", width="stretch"):
+if run_clicked:
     config["reference_accession"] = ref_acc
     config["search_mode"] = search_mode
     config["search_term"] = new_term
@@ -604,19 +647,6 @@ if run_col.button("🚀 Run Pipeline", width="stretch"):
         else:
             st.sidebar.error("❌ Pipeline failed. Check terminal for details.")
             st.sidebar.text(result.stderr)
-
-with flush_col.popover("🗑️ Flush", use_container_width=True):
-    st.markdown("Are you sure you want to delete all files in `results/` and clear uploaded FASTA files?")
-    if st.button("⚠️ Yes, Delete All", type="primary", width="stretch"):
-        if os.path.exists("results"):
-            flush_deep_results() #Changed to prevent deletion of macro results
-        if os.path.exists("config/local_upload.fasta"):
-            os.remove("config/local_upload.fasta")
-        config["local_fasta_path"] = ""
-        with open("config/config.yaml", "w") as f:
-            yaml.dump(config, f)
-        st.session_state["uploader_key"] = st.session_state.get("uploader_key", 0) + 1
-        st.rerun()
 
 # 4. The Main Results Dashboard
 st.header("📊 Variant & Structural Analysis")
