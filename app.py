@@ -220,6 +220,17 @@ if os.path.exists(".streamlit/config.toml"):
 # Set up the webpage layout
 st.set_page_config(page_title="Iostrack Dashboard", layout="wide")
 
+# Place the theme buttons at the very top of the sidebar (visible in all modes)
+st.sidebar.markdown("### 🌓 Appearance")
+theme_col1, theme_col2 = st.sidebar.columns(2)
+if theme_col1.button("🌙 Dark", key="theme_dark_btn", width="stretch"):
+    if current_mode != "Dark":
+        set_theme("Dark")
+if theme_col2.button("☀️ Light", key="theme_light_btn", width="stretch"):
+    if current_mode != "Light":
+        set_theme("Light")
+st.sidebar.markdown("---")
+
 # MACRO DASHBOARD IMPLEMENTATION FOR MODE-SWITCHING
 from macro_dashboard import run_macro_mode
 
@@ -235,18 +246,8 @@ if app_mode == "🌍 Macro-Epidemiological (Metadata-Only)":
     run_macro_mode()
     st.stop()
 
-st.title("🧬 Iostrack: Pathogen Surveillance Dashboard")
-
-# Place the theme buttons at the very top of the sidebar
-st.sidebar.markdown("### 🌓 Appearance")
-theme_col1, theme_col2 = st.sidebar.columns(2)
-if theme_col1.button("🌙 Dark", width="stretch"):
-    if current_mode != "Dark":
-        set_theme("Dark")
-if theme_col2.button("☀️ Light", width="stretch"):
-    if current_mode != "Light":
-        set_theme("Light")
 st.sidebar.markdown("---")
+st.title("🧬 Iostrack: Pathogen Surveillance Dashboard")
 
 # 1. Read current config to populate the sidebar
 with open("config/config.yaml", "r") as f:

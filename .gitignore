@@ -11,8 +11,9 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
-# Streamlit local theme overrides
-.streamlit/
+# Streamlit local files (track config.toml so every new user gets the default theme)
+.streamlit/*
+!.streamlit/config.toml
 
 # OS & IDE files
 .DS_Store

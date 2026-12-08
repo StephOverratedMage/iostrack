@@ -5,6 +5,7 @@
 ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit)
 ![Minimap2](https://img.shields.io/badge/Aligner-Minimap2-orange)
 [![Iostrack CI](https://github.com/StephOverratedMage/iostrack/actions/workflows/ci.yml/badge.svg)](https://github.com/StephOverratedMage/iostrack/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24983517.svg)](https://doi.org/10.5281/zenodo.24983517)
 
 **Iostrack** is an end-to-end bioinformatics workflow and interactive surveillance GUI for fetching, quality-filtering, aligning, and annotating viral isolate genomes. "Ios" comes from the Greek word meaning "virus".
 
@@ -187,6 +188,7 @@ python -m pytest -v
 #Open the interactive GUI dashboard
 streamlit run app.py
 ```
+On WSL2, you may see a harmless *gio: Operation not supported* message—just open http://localhost:8501 in your Windows browser (or launch with *streamlit run app.py --server.headless true* to suppress the browser check).
 ## 💡 Example Run
 
 1. Select `NCBI` as the data source.

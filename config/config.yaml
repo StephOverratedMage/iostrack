@@ -13,6 +13,7 @@ ncbi_email: your_email@example.com
 organism: Severe acute respiratory syndrome coronavirus 2
 random_seed: 42
 reference_accession: NC_045512
-search_mode: By Accession List
-search_term: MT291826[Accession] OR OP090659[Accession]
+search_mode: By Organism & Keyword
+search_term: '"Severe acute respiratory syndrome coronavirus 2"[Organism] AND "Complete
+  genome"[Title]'
 selection_strategy: Newest + Best Alignment (Two-Stage)
