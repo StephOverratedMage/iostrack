@@ -4,7 +4,7 @@
 ![Snakemake](https://img.shields.io/badge/Workflow-Snakemake-brightgreen?logo=snakemake)
 ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit)
 ![Minimap2](https://img.shields.io/badge/Aligner-Minimap2-orange)
-![Tests](https://img.shields.io/badge/Tests-Pytest-0A9EDC?logo=pytest)
+[![Iostrack CI](https://github.com/StephOverratedMage/iostrack/actions/workflows/ci.yml/badge.svg)](https://github.com/StephOverratedMage/iostrack/actions/workflows/ci.yml)
 
 **Iostrack** is an end-to-end bioinformatics workflow and interactive surveillance GUI for fetching, quality-filtering, aligning, and annotating viral isolate genomes. "Ios" comes from the Greek word meaning "virus".
 
@@ -100,7 +100,11 @@ Iostrack is open source and free to use. It includes custom Dark and Light theme
 #### version 0.3.1
 * Several bug fixes including reference accession being cleared when switching to and from Macro mode.
 * Flush previous results checkbox in Macro mode moved below the "Run" and "Flush" buttons.
-* Updated README with new video demos showcasing both modes. They are not required for the pipeline to run and may be replaced in future versions. 
+* Updated README with new video demos showcasing both modes. They are not required for the pipeline to run and may be replaced in future versions.
+
+### version 0.3.2
+* Added dynamic test banner to the README.
+* Added Zenodo repository syncronization and a CITATION file.
 
 
 ## Running Tests

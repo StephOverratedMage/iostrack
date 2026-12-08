@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "Iostrack: Automated Viral Genomics & Mutational Surveillance Engine"
+message: "If you use Iostrack in your research or teaching, please cite it using this metadata."
+type: software
+authors:
+  - given-names: "Stefanos"
+    family-names: "Papadopoulos"
+repository-code: "https://github.com/StephOverratedMage/iostrack"
+keywords:
+  - bioinformatics
+  - viral genomics
+  - epidemiology
+  - snakemake
+  - streamlit
